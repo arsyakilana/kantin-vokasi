@@ -75,9 +75,95 @@ function hitungTotalNilaiStok(): number {
 
 // ---------- 3. FITUR (kerangka, isi oleh masing-masing anggota) ----------
 
-// TODO (Firras): Create + validasi input
+/// TODO (Firras): Create + validasi input
 function tambahProduk(): void {
-  console.log("[Tambah Produk] belum diimplementasikan.");
+  console.log("\n=== TAMBAH PRODUK BARU ===");
+
+  // 1. Validasi ID (tidak kosong & tidak duplikat menggunakan cariIndexById)
+  let id: string = "";
+  while (true) {
+    id = readlineSync.question("Masukkan ID Produk (contoh: P005): ").trim().toUpperCase();
+    if (id === "") {
+      console.log("Error: ID tidak boleh kosong!");
+      continue;
+    }
+    if (cariIndexById(id) !== -1) {
+      console.log(`Error: ID "${id}" sudah terdaftar! Gunakan ID lain.`);
+      continue;
+    }
+    break;
+  }
+
+  // 2. Validasi Nama Produk (tidak kosong)
+  let nama: string = "";
+  while (true) {
+    nama = readlineSync.question("Masukkan Nama Produk: ").trim();
+    if (nama === "") {
+      console.log("Error: Nama produk tidak boleh kosong!");
+      continue;
+    }
+    break;
+  }
+
+  // 3. Validasi Kategori (tidak kosong, disarankan Makanan / Minuman)
+  let kategori: string = "";
+  while (true) {
+    const inputKategori: string = readlineSync.question("Pilih Kategori (1. Makanan / 2. Minuman): ").trim();
+    if (inputKategori === "1" || inputKategori.toLowerCase() === "makanan") {
+      kategori = "Makanan";
+      break;
+    } else if (inputKategori === "2" || inputKategori.toLowerCase() === "minuman") {
+      kategori = "Minuman";
+      break;
+    } else {
+      console.log("Error: Kategori tidak valid! Ketik 1 (Makanan) atau 2 (Minuman).");
+    }
+  }
+
+  // 4. Validasi Harga (tidak kosong, angka valid, tidak negatif menggunakan validasiAngka)
+  let harga: number = 0;
+  while (true) {
+    const inputHarga: string = readlineSync.question("Masukkan Harga Satuan (Rp): ").trim();
+    if (!validasiAngka(inputHarga)) {
+      console.log("Error: Harga harus berupa angka valid dan tidak boleh negatif!");
+      continue;
+    }
+    harga = Number(inputHarga);
+    break;
+  }
+
+  // 5. Validasi Stok (tidak kosong, angka valid, bilangan bulat tidak negatif)
+  let stok: number = 0;
+  while (true) {
+    const inputStok: string = readlineSync.question("Masukkan Jumlah Stok: ").trim();
+    if (!validasiAngka(inputStok) || !Number.isInteger(Number(inputStok))) {
+      console.log("Error: Stok harus berupa angka bulat dan tidak boleh negatif!");
+      continue;
+    }
+    stok = Number(inputStok);
+    break;
+  }
+
+  // 6. Tentukan status tersedia otomatis berdasarkan stok
+  const tersedia: boolean = stok > 0;
+
+  // 7. Simpan ke array daftarProduk via push()
+  const produkBaru: Produk = {
+    id,
+    nama,
+    kategori,
+    harga,
+    stok,
+    tersedia,
+  };
+  daftarProduk.push(produkBaru);
+
+  console.log("\nProduk berhasil ditambahkan:");
+  console.log(`- ID       : ${produkBaru.id}`);
+  console.log(`- Nama     : ${produkBaru.nama}`);
+  console.log(`- Kategori : ${produkBaru.kategori}`);
+  console.log(`- Harga    : ${formatRupiah(produkBaru.harga)}`);
+  console.log(`- Stok     : ${produkBaru.stok} (${produkBaru.tersedia ? "Tersedia" : "Habis"})`);
 }
 
 // TODO (Rezel): Read All + ringkasan (total produk, hitungTotalNilaiStok())

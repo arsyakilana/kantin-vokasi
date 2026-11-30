@@ -3,7 +3,7 @@
 Aplikasi manajemen data menu dan stok kantin vokasi berbasis console (terminal), dibuat dengan TypeScript. Mendukung operasi Create, Read, Update, Delete, dan Search untuk data produk kantin.
 
 **Tugas:** UAS Pemrograman Dasar
-**Kelas / Kelompok:** T1[D] / Kelompok 10
+**Kelas / Kelompok:** T1D / Kelompok 10
 
 ## Anggota Kelompok
 
@@ -43,6 +43,16 @@ Detail lengkap ada di folder `docs/`.
 | stok | number | Jumlah persediaan |
 | tersedia | boolean | true jika ada, false jika habis |
 
+## Fitur
+
+1. Tambah Produk
+2. Lihat Semua Produk
+3. Lihat Produk by ID
+4. Ubah Produk
+5. Hapus Produk
+6. Cari Produk
+7. Keluar
+
 ## Cara Menjalankan
 
 Prasyarat: Node.js dan Git sudah terinstall.
@@ -65,33 +75,9 @@ kantin-vokasi/
 ├── tsconfig.json
 └── README.md
 ```
+## Status Progres
 
-# Kantin-Vokasi
-
-Aplikasi CLI manajemen produk kantin (CRUD) berbasis TypeScript.
-
-## Cara Menjalankan
-
-1. Clone repository ini
-2. Install dependency:
-   npm install
-3. Jalankan program:
-   npx ts-node src/index.ts
-
-## Fitur
-
-1. Tambah Produk
-2. Lihat Semua Produk
-3. Lihat Produk by ID
-4. Ubah Produk
-5. Hapus Produk
-6. Cari Produk
-7. Keluar
-
-## Pembagian Tugas
-
-| Anggota | Tugas |
-|---------|-------|
-| Firras  | Tambah produk + validasi input |
-| Rezel   | Lihat semua produk, lihat by ID, cari produk |
-| Arsya   | Ubah produk, hapus produk, README |
+- [x] Progres 1: Analisis masalah dan setup repository
+- [x] Progres 2: Fitur inti (Create, Read, Update, Delete, Search)
+- [x] Progres 3: Rapikan README dan tambah sampel data pengujian
+- [ ] Progres 4: Finalisasi dan laporan

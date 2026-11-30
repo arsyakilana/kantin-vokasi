@@ -17,6 +17,10 @@ const daftarProduk: Produk[] = [
   { id: "P002", nama: "Mie Ayam", kategori: "Makanan", harga: 12000, stok: 15, tersedia: true },
   { id: "P003", nama: "Es Teh", kategori: "Minuman", harga: 4000, stok: 30, tersedia: true },
   { id: "P004", nama: "Jus Alpukat", kategori: "Minuman", harga: 10000, stok: 0, tersedia: false },
+  { id: "P005", nama: "Jus Jeruk", kategori: "Minuman", harga: 8000, stok: 25, tersedia: true },
+  { id: "P006", nama: "Roti Bakar", kategori: "Makanan", harga: 10000, stok: 10, tersedia: true },
+  { id: "P007", nama: "Kopi Susu", kategori: "Minuman", harga: 5000, stok: 5, tersedia: true },
+
 ];
 
 // ---------- 2. FUNGSI BANTU ----------

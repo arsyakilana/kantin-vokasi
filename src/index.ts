@@ -2,6 +2,7 @@
 import * as readlineSync from "readline-sync";
 
 // ---------- 1. STRUKTUR DATA ----------
+
 interface Produk {
   id: string;
   nama: string;
@@ -20,7 +21,6 @@ const daftarProduk: Produk[] = [
   { id: "P005", nama: "Jus Jeruk", kategori: "Minuman", harga: 8000, stok: 25, tersedia: true },
   { id: "P006", nama: "Roti Bakar", kategori: "Makanan", harga: 10000, stok: 10, tersedia: true },
   { id: "P007", nama: "Kopi Susu", kategori: "Minuman", harga: 5000, stok: 5, tersedia: true },
-
 ];
 
 // ---------- 2. FUNGSI BANTU ----------
@@ -45,6 +45,7 @@ function validasiPilihanMenu(input: string): boolean {
   }
 
   const angka: number = Number(input);
+
   return Number.isInteger(angka) && angka >= 1 && angka <= 7;
 }
 
@@ -95,8 +96,12 @@ function tampilSemuaProduk(): void {
   console.log("----------------------------------------");
   console.log("              RINGKASAN");
   console.log("----------------------------------------");
+
   console.log(`Total Produk     : ${daftarProduk.length}`);
-  console.log(`Total Nilai Stok : Rp${hitungTotalNilaiStok().toLocaleString("id-ID")}`);
+  console.log(
+    `Total Nilai Stok : Rp${hitungTotalNilaiStok().toLocaleString("id-ID")}`
+  );
+
   console.log("========================================");
 }
 
@@ -113,6 +118,11 @@ function tampilProdukById(): void {
     return;
   }
 
+  if (daftarProduk.length === 0) {
+    console.log("Belum ada data produk yang tersedia.");
+    return;
+  }
+
   const index: number = cariIndexById(id);
 
   if (index === -1) {
@@ -120,7 +130,6 @@ function tampilProdukById(): void {
     return;
   }
 
-  // Perbaikan: pengecekan undefined sebelum mengambil data produk
   const p: Produk | undefined = daftarProduk[index];
 
   if (p === undefined) {
@@ -158,6 +167,11 @@ function hapusProduk(): void {
 function cariProduk(): void {
   console.log("\n========== PENCARIAN PRODUK ==========");
 
+  if (daftarProduk.length === 0) {
+    console.log("Belum ada produk yang dapat dicari.");
+    return;
+  }
+
   const kataKunci: string = readlineSync
     .question("Masukkan kata kunci (ID/nama/kategori): ")
     .trim()
@@ -175,7 +189,9 @@ function cariProduk(): void {
   );
 
   if (hasilPencarian.length === 0) {
-    console.log(`Produk dengan kata kunci "${kataKunci}" tidak ditemukan.`);
+    console.log(
+      `Produk dengan kata kunci "${kataKunci}" tidak ditemukan.`
+    );
     return;
   }
 

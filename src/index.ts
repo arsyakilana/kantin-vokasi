@@ -1,4 +1,3 @@
-
 import * as readlineSync from "readline-sync";
 
 // ---------- 1. STRUKTUR DATA ----------
@@ -78,6 +77,38 @@ function hitungTotalNilaiStok(): number {
   }
 
   return total;
+}
+
+// Menampilkan detail satu produk (dipakai fitur Update dan Delete) (void)
+function tampilDetailProduk(p: Produk): void {
+  console.log(`- ID       : ${p.id}`);
+  console.log(`- Nama     : ${p.nama}`);
+  console.log(`- Kategori : ${p.kategori}`);
+  console.log(`- Harga    : ${formatRupiah(p.harga)}`);
+  console.log(`- Stok     : ${p.stok} (${p.tersedia ? "Tersedia" : "Habis"})`);
+}
+
+// Input opsional untuk Update: Enter = lewati (return null),
+// jika diisi maka divalidasi dan diulang sampai benar (return string | null)
+function inputOpsional(
+  label: string,
+  nilaiLama: string,
+  validator: (v: string) => boolean,
+  pesanError: string
+): string | null {
+  while (true) {
+    const input: string = readlineSync
+      .question(`${label} [${nilaiLama}] (Enter = lewati): `)
+      .trim();
+
+    if (input === "") {
+      return null; // dilewati, nilai lama tetap dipakai
+    }
+    if (validator(input)) {
+      return input;
+    }
+    console.log(`Error: ${pesanError}`);
+  }
 }
 
 // ---------- 3. FITUR CREATE ----------
@@ -250,18 +281,156 @@ function tampilProdukById(): void {
 
 // ---------- 6. FITUR UPDATE ----------
 
-// TODO (Arsya): Update (pakai cariIndexById())
+// Update: ubah produk berdasarkan ID (Arsya)
 function ubahProduk(): void {
-  console.log("[Ubah Produk] belum diimplementasikan.");
+  console.log("\n=== UBAH PRODUK ===");
+
+  // Kasus tepi: data kosong
+  if (daftarProduk.length === 0) {
+    console.log("Belum ada data produk yang bisa diubah.");
+    return;
+  }
+
+  // Kasus tepi: ID kosong
+  const id: string = readlineSync.question("Masukkan ID produk yang ingin diubah: ").trim();
+  if (id === "") {
+    console.log("Error: ID tidak boleh kosong!");
+    return;
+  }
+
+  // Kasus tepi: ID tidak ditemukan
+  const index: number = cariIndexById(id);
+  if (index === -1) {
+    console.log(`Produk dengan ID "${id}" tidak ditemukan.`);
+    return;
+  }
+
+  const produk: Produk | undefined = daftarProduk[index];
+  if (produk === undefined) {
+    console.log("Data produk tidak ditemukan.");
+    return;
+  }
+
+  // Tampilkan data lama
+  console.log("\nData saat ini:");
+  tampilDetailProduk(produk);
+  console.log("\nIsi data baru. Tekan Enter untuk melewati kolom yang tidak diubah.\n");
+
+  // Tiap kolom: Enter = lewati, jika diisi tetap divalidasi (aturan sama seperti Create)
+  const namaBaru: string | null = inputOpsional(
+    "Nama",
+    produk.nama,
+    (v) => v.trim() !== "",
+    "Nama produk tidak boleh kosong!"
+  );
+
+  const kategoriBaru: string | null = inputOpsional(
+    "Kategori (1. Makanan / 2. Minuman)",
+    produk.kategori,
+    (v) => ["1", "2", "makanan", "minuman"].includes(v.toLowerCase()),
+    "Kategori tidak valid! Ketik 1 (Makanan) atau 2 (Minuman)."
+  );
+
+  const hargaBaru: string | null = inputOpsional(
+    "Harga",
+    String(produk.harga),
+    validasiAngka,
+    "Harga harus berupa angka valid dan tidak boleh negatif!"
+  );
+
+  const stokBaru: string | null = inputOpsional(
+    "Stok",
+    String(produk.stok),
+    (v) => validasiAngka(v) && Number.isInteger(Number(v)),
+    "Stok harus berupa angka bulat dan tidak boleh negatif!"
+  );
+
+  // Tidak ada kolom yang diisi
+  if (namaBaru === null && kategoriBaru === null && hargaBaru === null && stokBaru === null) {
+    console.log("\nTidak ada perubahan. Data tetap seperti semula.");
+    return;
+  }
+
+  // Terapkan perubahan hanya pada kolom yang diisi
+  if (namaBaru !== null) {
+    produk.nama = namaBaru;
+  }
+  if (kategoriBaru !== null) {
+    produk.kategori =
+      kategoriBaru === "1" || kategoriBaru.toLowerCase() === "makanan" ? "Makanan" : "Minuman";
+  }
+  if (hargaBaru !== null) {
+    produk.harga = Number(hargaBaru);
+  }
+  if (stokBaru !== null) {
+    produk.stok = Number(stokBaru);
+  }
+
+  // Status tersedia mengikuti stok agar data tetap konsisten
+  produk.tersedia = produk.stok > 0;
+
+  console.log("\nProduk berhasil diubah! Data terbaru:");
+  tampilDetailProduk(produk);
 }
 
 // ---------- 7. FITUR DELETE ----------
 
-// TODO (Arsya): Delete + konfirmasi y/n
+// Delete: hapus produk berdasarkan ID + konfirmasi Y/N (Arsya)
 function hapusProduk(): void {
-  console.log("[Hapus Produk] belum diimplementasikan.");
-}
+  console.log("\n=== HAPUS PRODUK ===");
 
+  // Kasus tepi: data kosong
+  if (daftarProduk.length === 0) {
+    console.log("Belum ada data produk yang bisa dihapus.");
+    return;
+  }
+
+  // Kasus tepi: ID kosong
+  const id: string = readlineSync.question("Masukkan ID produk yang ingin dihapus: ").trim();
+  if (id === "") {
+    console.log("Error: ID tidak boleh kosong!");
+    return;
+  }
+
+  // Kasus tepi: ID tidak ditemukan
+  const index: number = cariIndexById(id);
+  if (index === -1) {
+    console.log(`Produk dengan ID "${id}" tidak ditemukan.`);
+    return;
+  }
+
+  const produk: Produk | undefined = daftarProduk[index];
+  if (produk === undefined) {
+    console.log("Data produk tidak ditemukan.");
+    return;
+  }
+
+  // Tampilkan data yang akan dihapus
+  console.log("\nProduk yang akan dihapus:");
+  tampilDetailProduk(produk);
+
+  // Konfirmasi Y/N (diulang sampai input valid)
+  let konfirmasi: string = "";
+  while (konfirmasi !== "y" && konfirmasi !== "n") {
+    konfirmasi = readlineSync
+      .question("\nYakin ingin menghapus produk ini? (Y/N): ")
+      .trim()
+      .toLowerCase();
+    if (konfirmasi !== "y" && konfirmasi !== "n") {
+      console.log("Error: Masukkan Y atau N saja!");
+    }
+  }
+
+  if (konfirmasi === "n") {
+    console.log("Penghapusan dibatalkan. Data tidak diubah.");
+    return;
+  }
+
+  // Hapus 1 elemen pada posisi index; array otomatis rapat kembali
+  daftarProduk.splice(index, 1);
+  console.log(`\nProduk "${produk.nama}" (${produk.id}) berhasil dihapus.`);
+  console.log(`Sisa produk: ${daftarProduk.length}`);
+}
 // ---------- 8. FITUR SEARCH ----------
 
 // TODO (Rezel): Search kata kunci + filter tambahan

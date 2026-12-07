@@ -210,8 +210,16 @@ function tampilSemuaProduk(): void {
     return;
   }
 
-  for (const p of daftarProduk) {
+  // for klasik: index dipakai untuk nomor urut
+  for (let i: number = 0; i < daftarProduk.length; i++) {
+    const p: Produk | undefined = daftarProduk[i];
+
+    if (p === undefined) {
+      continue;
+    }
+
     console.log("----------------------------------------");
+    console.log(`No       : ${i + 1}`);
     console.log(`ID       : ${p.id}`);
     console.log(`Nama     : ${p.nama}`);
     console.log(`Kategori : ${p.kategori}`);

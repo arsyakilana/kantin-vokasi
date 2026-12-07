@@ -201,7 +201,6 @@ function tambahProduk(): void {
 
 // ---------- 4. FITUR READ ALL ----------
 
-// TODO (Rezel): Read All + ringkasan
 function tampilSemuaProduk(): void {
   console.log("\n========== DAFTAR SEMUA PRODUK ==========");
 
@@ -210,12 +209,20 @@ function tampilSemuaProduk(): void {
     return;
   }
 
-  for (const p of daftarProduk) {
+  // for klasik: index dipakai untuk nomor urut
+  for (let i: number = 0; i < daftarProduk.length; i++) {
+    const p: Produk | undefined = daftarProduk[i];
+
+    if (p === undefined) {
+      continue;
+    }
+
     console.log("----------------------------------------");
+    console.log(`No       : ${i + 1}`);
     console.log(`ID       : ${p.id}`);
     console.log(`Nama     : ${p.nama}`);
     console.log(`Kategori : ${p.kategori}`);
-    console.log(`Harga    : Rp${p.harga.toLocaleString("id-ID")}`);
+    console.log(`Harga    : ${formatRupiah(p.harga)}`);
     console.log(`Stok     : ${p.stok}`);
     console.log(`Status   : ${p.tersedia ? "Tersedia" : "Habis"}`);
   }
@@ -226,7 +233,7 @@ function tampilSemuaProduk(): void {
 
   console.log(`Total Produk     : ${daftarProduk.length}`);
   console.log(
-    `Total Nilai Stok : Rp${hitungTotalNilaiStok().toLocaleString("id-ID")}`
+    `Total Nilai Stok : ${formatRupiah(hitungTotalNilaiStok())}`
   );
 
   console.log("========================================");
@@ -234,7 +241,6 @@ function tampilSemuaProduk(): void {
 
 // ---------- 5. FITUR READ BY ID ----------
 
-// TODO (Rezel): Read by ID
 function tampilProdukById(): void {
   console.log("\n========== CARI PRODUK BERDASARKAN ID ==========");
 
@@ -268,7 +274,7 @@ function tampilProdukById(): void {
   console.log(`ID       : ${p.id}`);
   console.log(`Nama     : ${p.nama}`);
   console.log(`Kategori : ${p.kategori}`);
-  console.log(`Harga    : Rp${p.harga.toLocaleString("id-ID")}`);
+  console.log(`Harga    : ${formatRupiah(p.harga)}`);
   console.log(`Stok     : ${p.stok}`);
   console.log(`Status   : ${p.tersedia ? "Tersedia" : "Habis"}`);
   console.log("==================================");
@@ -428,7 +434,6 @@ function hapusProduk(): void {
 }
 // ---------- 8. FITUR SEARCH ----------
 
-// TODO (Rezel): Search kata kunci + filter tambahan
 function cariProduk(): void {
   console.log("\n========== PENCARIAN PRODUK ==========");
 
@@ -447,15 +452,46 @@ function cariProduk(): void {
     return;
   }
 
-  const hasilPencarian: Produk[] = daftarProduk.filter((p) =>
-    p.id.toLowerCase().includes(kataKunci) ||
-    p.nama.toLowerCase().includes(kataKunci) ||
-    p.kategori.toLowerCase().includes(kataKunci)
-  );
+  // Filter tambahan: diulang sampai input valid (1-4)
+  console.log("\nFilter tambahan:");
+  console.log("1. Semua");
+  console.log("2. Hanya yang tersedia");
+  console.log("3. Hanya kategori Makanan");
+  console.log("4. Hanya kategori Minuman");
+
+  let pilihanFilter: string = "";
+  while (!["1", "2", "3", "4"].includes(pilihanFilter)) {
+    pilihanFilter = readlineSync.question("Pilih filter (1-4): ").trim();
+    if (!["1", "2", "3", "4"].includes(pilihanFilter)) {
+      console.log("Pilihan filter tidak valid! Masukkan angka 1-4.");
+    }
+  }
+
+  const hasilPencarian: Produk[] = daftarProduk.filter((p) => {
+    const cocokKataKunci: boolean =
+      p.id.toLowerCase().includes(kataKunci) ||
+      p.nama.toLowerCase().includes(kataKunci) ||
+      p.kategori.toLowerCase().includes(kataKunci);
+
+    if (!cocokKataKunci) {
+      return false;
+    }
+
+    switch (pilihanFilter) {
+      case "2":
+        return p.tersedia;
+      case "3":
+        return p.kategori === "Makanan";
+      case "4":
+        return p.kategori === "Minuman";
+      default:
+        return true;
+    }
+  });
 
   if (hasilPencarian.length === 0) {
     console.log(
-      `Produk dengan kata kunci "${kataKunci}" tidak ditemukan.`
+      `Produk dengan kata kunci "${kataKunci}" dan filter yang dipilih tidak ditemukan.`
     );
     return;
   }
@@ -467,7 +503,7 @@ function cariProduk(): void {
     console.log(`ID       : ${p.id}`);
     console.log(`Nama     : ${p.nama}`);
     console.log(`Kategori : ${p.kategori}`);
-    console.log(`Harga    : Rp${p.harga.toLocaleString("id-ID")}`);
+    console.log(`Harga    : ${formatRupiah(p.harga)}`);
     console.log(`Stok     : ${p.stok}`);
     console.log(`Status   : ${p.tersedia ? "Tersedia" : "Habis"}`);
   }

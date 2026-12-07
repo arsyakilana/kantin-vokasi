@@ -54,13 +54,10 @@ function cariIndexById(id: string): number {
   );
 }
 
-// Mengecek apakah input berupa angka valid dan tidak negatif (return boolean)
+// Mengecek apakah input hanya berisi digit 0-9 (bilangan bulat tidak negatif) (return boolean)
+// Regex menolak Infinity, notasi eksponen (1e3), heksadesimal (0x10), dan tanda minus
 function validasiAngka(input: string): boolean {
-  if (input.trim() === "") {
-    return false;
-  }
-  const angka: number = Number(input);
-  return !Number.isNaN(angka) && angka >= 0;
+  return /^\d+$/.test(input.trim());
 }
 
 // Mengubah angka menjadi format rupiah, contoh: 15000 menjadi "Rp 15.000" (return string)
@@ -113,35 +110,33 @@ function inputOpsional(
 
 // ---------- 3. FITUR CREATE ----------
 
-/// TODO (Firras): Create + validasi input
 function tambahProduk(): void {
   console.log("\n=== TAMBAH PRODUK BARU ===");
 
   // 1. Validasi ID (tidak kosong & tidak duplikat menggunakan cariIndexById)
+  // Struktur bersarang 3 tingkat: while -> if -> if
   let id: string = "";
   while (true) {
     id = readlineSync.question("Masukkan ID Produk (contoh: P005): ").trim().toUpperCase();
     if (id === "") {
       console.log("Error: ID tidak boleh kosong!");
-      continue;
-    }
-    if (cariIndexById(id) !== -1) {
+    } else {
+      if (cariIndexById(id) === -1) {
+        break; // ID valid dan belum dipakai
+      }
       console.log(`Error: ID "${id}" sudah terdaftar! Gunakan ID lain.`);
-      continue;
     }
-    break;
   }
 
-  // 2. Validasi Nama Produk (tidak kosong)
+  // 2. Validasi Nama Produk (tidak kosong) menggunakan do...while:
+  // blok do dijalankan minimal sekali, lalu diulang selama nama masih kosong
   let nama: string = "";
-  while (true) {
+  do {
     nama = readlineSync.question("Masukkan Nama Produk: ").trim();
     if (nama === "") {
       console.log("Error: Nama produk tidak boleh kosong!");
-      continue;
     }
-    break;
-  }
+  } while (nama === "");
 
   // 3. Validasi Kategori (tidak kosong, disarankan Makanan / Minuman)
   let kategori: string = "";

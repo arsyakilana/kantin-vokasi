@@ -13,13 +13,15 @@ Aplikasi manajemen data menu dan stok kantin vokasi berbasis console (terminal),
 | 2 | Rezel Nuh Alfachri | 263140701111063 | [@rezelnuhalfa](https://github.com/rezelnuhalfa) |
 | 3 | M Arsya Qilana | 263140701111064 | [@arsyakilana](https://github.com/arsyakilana) |
 
-## Pembagian Tugas
+## Pembagian Tugas dan Kontribusi
 
-| Anggota | Tugas |
-|---------|-------|
-| Moh Firras Ghiyats Adji Fadawkaz | Menu utama, Create, validasi input, laporan bagian 1.1 |
-| Rezel Nuh Alfachri | Read All, Read by ID, Search, laporan bagian 1.2 |
-| M Arsya Qilana | Update, Delete, setup repository, README, rencana 3.2 |
+| Anggota | Tugas | Fitur Terkait | Status |
+|---------|-------|---------------|--------|
+| Moh Firras Ghiyats Adji Fadawkaz | Menu utama, Create, validasi input, laporan bagian 1.1 | 1. Tambah Produk | Selesai |
+| Rezel Nuh Alfachri | Read All, Read by ID, Search, laporan bagian 1.2 | 2. Lihat Semua Produk, 3. Lihat Produk by ID, 6. Cari Produk | Selesai |
+| M Arsya Qilana | Update, Delete, setup repository, README, rencana 3.2 | 4. Ubah Produk, 5. Hapus Produk | Selesai |
+
+> Progres 4 (finalisasi dan laporan) dikerjakan bersama oleh seluruh anggota.
 
 ## Analisis Masalah (Bagian A)
 
@@ -75,6 +77,7 @@ kantin-vokasi/
 ├── tsconfig.json
 └── README.md
 ```
+
 ## Status Progres
 
 - [x] Progres 1: Analisis masalah dan setup repository

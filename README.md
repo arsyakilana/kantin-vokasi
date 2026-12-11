@@ -4,6 +4,7 @@ Aplikasi manajemen data menu dan stok kantin vokasi berbasis console (terminal),
 
 **Tugas:** UAS Pemrograman Dasar
 **Kelas / Kelompok:** T1D / Kelompok 10
+**Repository Public:** [https://github.com/arsyakilana/kantin-vokasi](https://github.com/arsyakilana/kantin-vokasi)
 
 ## Anggota Kelompok
 
@@ -15,13 +16,12 @@ Aplikasi manajemen data menu dan stok kantin vokasi berbasis console (terminal),
 
 ## Pembagian Tugas dan Kontribusi
 
-| Anggota | Tugas | Fitur Terkait | Status |
-|---------|-------|---------------|--------|
-| Moh Firras Ghiyats Adji Fadawkaz | Menu utama, Create, validasi input, laporan bagian 1.1 | 1. Tambah Produk | Selesai |
-| Rezel Nuh Alfachri | Read All, Read by ID, Search, laporan bagian 1.2 | 2. Lihat Semua Produk, 3. Lihat Produk by ID, 6. Cari Produk | Selesai |
-| M Arsya Qilana | Update, Delete, setup repository, README, rencana 3.2 | 4. Ubah Produk, 5. Hapus Produk | Selesai |
+| Anggota | Kontribusi Kode & Fitur | Kontribusi Laporan & Dokumentasi | Referensi PR | Status |
+|---------|-------------------------|----------------------------------|--------------|--------|
+| Moh Firras Ghiyats Adji Fadawkaz | Struktur data `Produk`, menu utama, fitur **Create** (`tambahProduk`), validasi input dasar | BAB I (1.1 Deskripsi Masalah, 1.5 Algoritma Create), BAB II (Flowchart), BAB III (Pemetaan Materi & Screenshot) | [#2](https://github.com/arsyakilana/kantin-vokasi/pull/2), [#5](https://github.com/arsyakilana/kantin-vokasi/pull/5), [#10](https://github.com/arsyakilana/kantin-vokasi/pull/10) | Selesai |
+| Rezel Nuh Alfachri | Fitur **Read All** (`tampilSemuaProduk`), **Read by ID** (`tampilProdukById`), **Search** (`cariProduk`), helper format & ringkasan stok | BAB I (1.2–1.5 Algoritma Read & Search), BAB II (Flowchart), BAB III (Pemetaan Materi & Screenshot) | [#3](https://github.com/arsyakilana/kantin-vokasi/pull/3), [#6](https://github.com/arsyakilana/kantin-vokasi/pull/6), [#8](https://github.com/arsyakilana/kantin-vokasi/pull/8), [#11](https://github.com/arsyakilana/kantin-vokasi/pull/11) | Selesai |
+| M Arsya Qilana | Setup repository, fitur **Update** (`ubahProduk`), fitur **Delete** (`hapusProduk`), helper `ambilProdukDariInput` & `inputOpsional` | BAB I (1.5 Algoritma Update & Delete), BAB III (3.2 Kontribusi, Screenshot 4, 5, 7), finalisasi laporan & arsip | [#4](https://github.com/arsyakilana/kantin-vokasi/pull/4), [#7](https://github.com/arsyakilana/kantin-vokasi/pull/7), [#9](https://github.com/arsyakilana/kantin-vokasi/pull/9) | Selesai |
 
-> Progres 4 (finalisasi dan laporan) dikerjakan bersama oleh seluruh anggota.
 
 ## Analisis Masalah (Bagian A)
 
@@ -29,8 +29,8 @@ Aplikasi manajemen data menu dan stok kantin vokasi berbasis console (terminal),
 |----------|--------|
 | Latar Belakang | Pencatatan menu, harga, dan stok kantin masih manual sehingga rawan data hilang, salah catat, dan pencarian lambat. Dibutuhkan aplikasi console sederhana untuk mengelola data produk secara terstruktur. |
 | Pengguna | Admin kantin dan kasir/petugas kantin |
-| Data Input | id, nama, kategori, harga, stok, tersedia, kata kunci pencarian, pilihan menu, konfirmasi hapus (y/n) |
-| Data Output | Menu utama, daftar produk, detail produk, hasil pencarian, hasil kalkulasi (total produk, total nilai stok), pesan sukses dan error |
+| Data Input | id, nama, kategori, harga, stok, tersedia, kata kunci pencarian, filter pencarian, pilihan menu, konfirmasi hapus (y/n) |
+| Data Output | Menu utama, daftar produk, detail produk, hasil pencarian, hasil kalkulasi (total produk, total nilai stok, ringkasan stok), pesan sukses dan error |
 
 Detail lengkap ada di folder `docs/`.
 
@@ -43,44 +43,24 @@ Detail lengkap ada di folder `docs/`.
 | kategori | string | Makanan / Minuman |
 | harga | number | Harga satuan (rupiah) |
 | stok | number | Jumlah persediaan |
-| tersedia | boolean | true jika ada, false jika habis |
+| tersedia | boolean | true jika stok > 0, false jika habis |
 
 ## Fitur
 
-1. Tambah Produk
-2. Lihat Semua Produk
-3. Lihat Produk by ID
-4. Ubah Produk
-5. Hapus Produk
-6. Cari Produk
-7. Keluar
+1. **Tambah Produk (`tambahProduk`):** Menambah produk baru dengan validasi ID unik, nama, kategori, harga, dan stok.
+2. **Lihat Semua Produk (`tampilSemuaProduk`):** Menampilkan seluruh daftar produk beserta total nilai stok dan ringkasan statistik.
+3. **Lihat Produk by ID (`tampilProdukById`):** Menampilkan detail lengkap satu produk berdasarkan ID.
+4. **Ubah Produk (`ubahProduk`):** Mengubah data produk berdasarkan ID (mendukung melewati kolom dengan `Enter` dan validasi input baru).
+5. **Hapus Produk (`hapusProduk`):** Menghapus produk berdasarkan ID dengan konfirmasi keamanan `(Y/N)`.
+6. **Cari Produk (`cariProduk`):** Mencari produk berdasarkan kata kunci (ID/nama/kategori) dengan 4 opsi filter tambahan.
+7. **Keluar (`menuUtama`):** Keluar dari program dengan aman.
 
 ## Cara Menjalankan
 
 Prasyarat: Node.js dan Git sudah terinstall.
 
 ```bash
-git clone https://github.com/arsyakilana/kantin-vokasi.git
+git clone [https://github.com/arsyakilana/kantin-vokasi.git](https://github.com/arsyakilana/kantin-vokasi.git)
 cd kantin-vokasi
 npm install
-npm start
-```
-
-## Struktur Folder
-
-```
-kantin-vokasi/
-├── src/
-│   └── index.ts
-├── docs/
-├── package.json
-├── tsconfig.json
-└── README.md
-```
-
-## Status Progres
-
-- [x] Progres 1: Analisis masalah dan setup repository
-- [x] Progres 2: Fitur inti (Create, Read, Update, Delete, Search)
-- [x] Progres 3: Rapikan README dan tambah sampel data pengujian
-- [ ] Progres 4: Finalisasi dan laporan
+npx ts-node src/index.ts

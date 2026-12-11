@@ -506,16 +506,24 @@ function cariProduk(): void {
       return false;
     }
 
+    // Terapkan filter tambahan sesuai pilihan pengguna
+    let lolosFilter: boolean = true;
     switch (pilihanFilter) {
       case "2":
-        return p.tersedia;
+        lolosFilter = p.tersedia; // hanya produk yang tersedia
+        break;
       case "3":
-        return p.kategori === "Makanan";
+        lolosFilter = p.kategori === "Makanan"; // hanya kategori Makanan
+        break;
       case "4":
-        return p.kategori === "Minuman";
+        lolosFilter = p.kategori === "Minuman"; // hanya kategori Minuman
+        break;
       default:
-        return true;
+        lolosFilter = true; // pilihan 1: semua produk lolos
+        break;
     }
+
+    return lolosFilter;
   });
 
   if (hasilPencarian.length === 0) {

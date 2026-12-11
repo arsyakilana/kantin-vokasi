@@ -106,11 +106,12 @@ function ringkasStok(): string {
 
 // Menampilkan detail satu produk (dipakai fitur Update dan Delete) (void)
 function tampilDetailProduk(p: Produk): void {
-  console.log(`- ID       : ${p.id}`);
-  console.log(`- Nama     : ${p.nama}`);
-  console.log(`- Kategori : ${p.kategori}`);
-  console.log(`- Harga    : ${formatRupiah(p.harga)}`);
-  console.log(`- Stok     : ${p.stok} (${p.tersedia ? "Tersedia" : "Habis"})`);
+  console.log(`ID       : ${p.id}`);
+  console.log(`Nama     : ${p.nama}`);
+  console.log(`Kategori : ${p.kategori}`);
+  console.log(`Harga    : ${formatRupiah(p.harga)}`);
+  console.log(`Stok     : ${p.stok}`);
+  console.log(`Status   : ${p.tersedia ? "Tersedia" : "Habis"}`);
 }
 
 // Input opsional untuk Update: Enter = lewati (return null),
@@ -220,11 +221,8 @@ function tambahProduk(): void {
   daftarProduk.push(produkBaru);
 
   console.log("\nProduk berhasil ditambahkan:");
-  console.log(`- ID       : ${produkBaru.id}`);
-  console.log(`- Nama     : ${produkBaru.nama}`);
-  console.log(`- Kategori : ${produkBaru.kategori}`);
-  console.log(`- Harga    : ${formatRupiah(produkBaru.harga)}`);
-  console.log(`- Stok     : ${produkBaru.stok} (${produkBaru.tersedia ? "Tersedia" : "Habis"})`);
+  // Tampilkan detail produk yang baru disimpan
+  tampilDetailProduk(produkBaru);
 }
 
 // ---------- 4. FITUR READ ALL ----------
@@ -247,12 +245,8 @@ function tampilSemuaProduk(): void {
 
     console.log("----------------------------------------");
     console.log(`No       : ${i + 1}`);
-    console.log(`ID       : ${p.id}`);
-    console.log(`Nama     : ${p.nama}`);
-    console.log(`Kategori : ${p.kategori}`);
-    console.log(`Harga    : ${formatRupiah(p.harga)}`);
-    console.log(`Stok     : ${p.stok}`);
-    console.log(`Status   : ${p.tersedia ? "Tersedia" : "Habis"}`);
+    // Cetak detail produk lewat fungsi bersama
+    tampilDetailProduk(p);
   }
 
   console.log("----------------------------------------");
@@ -299,13 +293,9 @@ function tampilProdukById(): void {
     return;
   }
 
+  // Tampilkan detail lengkap produk yang ditemukan
   console.log("\n========== DETAIL PRODUK ==========");
-  console.log(`ID       : ${p.id}`);
-  console.log(`Nama     : ${p.nama}`);
-  console.log(`Kategori : ${p.kategori}`);
-  console.log(`Harga    : ${formatRupiah(p.harga)}`);
-  console.log(`Stok     : ${p.stok}`);
-  console.log(`Status   : ${p.tersedia ? "Tersedia" : "Habis"}`);
+  tampilDetailProduk(p);
   console.log("==================================");
 }
 
@@ -537,12 +527,8 @@ function cariProduk(): void {
 
   for (const p of hasilPencarian) {
     console.log("----------------------------------------");
-    console.log(`ID       : ${p.id}`);
-    console.log(`Nama     : ${p.nama}`);
-    console.log(`Kategori : ${p.kategori}`);
-    console.log(`Harga    : ${formatRupiah(p.harga)}`);
-    console.log(`Stok     : ${p.stok}`);
-    console.log(`Status   : ${p.tersedia ? "Tersedia" : "Habis"}`);
+    // Cetak detail tiap produk hasil pencarian
+    tampilDetailProduk(p);
   }
 
   console.log("========================================");

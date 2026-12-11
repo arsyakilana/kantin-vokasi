@@ -119,7 +119,64 @@ function tampilDetailProduk(p: Produk): void {
   console.log(`Kategori : ${p.kategori}`);
   console.log(`Harga    : ${formatRupiah(p.harga)}`);
   console.log(`Stok     : ${p.stok}`);
+  console.log(`Nilai    : ${formatRupiah(p.harga * p.stok)}`); // aritmatika *: harga x stok
   console.log(`Status   : ${p.tersedia ? "Tersedia" : "Habis"}`);
+}
+
+// Mengubah input kategori (1/2/makanan/minuman) menjadi nama kategori baku,
+// mengembalikan string kosong jika input tidak valid (return string)
+function normalisasiKategori(input: string): string {
+  const nilai: string = input.trim().toLowerCase();
+
+  // Pilihan Makanan: angka 1 atau kata "makanan"
+  if (nilai === "1" || nilai === "makanan") {
+    return "Makanan";
+  }
+  // Pilihan Minuman: angka 2 atau kata "minuman"
+  if (nilai === "2" || nilai === "minuman") {
+    return "Minuman";
+  }
+  // Selain itu: tidak valid
+  return "";
+}
+
+// Mengecek apakah input kategori valid (return boolean)
+function validasiKategori(input: string): boolean {
+  return normalisasiKategori(input) !== "";
+}
+
+// Mengecek apakah input stok valid: digit murni dan bilangan bulat (return boolean)
+function validasiStok(input: string): boolean {
+  return validasiAngka(input) && Number.isInteger(Number(input));
+}
+
+// Meminta ID dari pengguna lalu mengembalikan produk yang cocok,
+// atau null (disertai pesan error) jika ID kosong / tidak ditemukan (return Produk | null)
+function ambilProdukDariInput(pertanyaan: string): Produk | null {
+  // Ambil ID dan buang spasi di awal/akhir
+  const id: string = readlineSync.question(pertanyaan).trim();
+
+  // Kasus tepi: ID kosong
+  if (id === "") {
+    console.log("Error: ID tidak boleh kosong!");
+    return null;
+  }
+
+  // Kasus tepi: ID tidak ditemukan
+  const index: number = cariIndexById(id);
+  if (index === -1) {
+    console.log(`Produk dengan ID "${id}" tidak ditemukan.`);
+    return null;
+  }
+
+  // Ambil produk dari array; dicek undefined sebagai pengaman tipe
+  const produk: Produk | undefined = daftarProduk[index];
+  if (produk === undefined) {
+    console.log("Data produk tidak ditemukan.");
+    return null;
+  }
+
+  return produk;
 }
 
 // Input opsional untuk Update: Enter = lewati (return null),
@@ -184,15 +241,11 @@ function tambahProduk(): void {
   let kategori: string = "";
   while (true) {
     const inputKategori: string = readlineSync.question("Pilih Kategori (1. Makanan / 2. Minuman): ").trim();
-    if (inputKategori === "1" || inputKategori.toLowerCase() === "makanan") {
-      kategori = "Makanan";
+    if (validasiKategori(inputKategori)) {
+      kategori = normalisasiKategori(inputKategori);
       break;
-    } else if (inputKategori === "2" || inputKategori.toLowerCase() === "minuman") {
-      kategori = "Minuman";
-      break;
-    } else {
-      console.log("Error: Kategori tidak valid! Ketik 1 (Makanan) atau 2 (Minuman).");
     }
+    console.log("Error: Kategori tidak valid! Ketik 1 (Makanan) atau 2 (Minuman).");
   }
 
   // 4. Validasi Harga (tidak kosong, angka valid, tidak negatif menggunakan validasiAngka)
@@ -211,7 +264,7 @@ function tambahProduk(): void {
   let stok: number = 0;
   while (true) {
     const inputStok: string = readlineSync.question("Masukkan Jumlah Stok: ").trim();
-    if (!validasiAngka(inputStok) || !Number.isInteger(Number(inputStok))) {
+    if (!validasiStok(inputStok)) {
       console.log("Error: Stok harus berupa angka bulat dan tidak boleh negatif!");
       continue;
     }
@@ -291,29 +344,9 @@ function tampilProdukById(): void {
     return;
   }
 
-  // Ambil ID dari pengguna dan buang spasi di awal/akhir
-  const id: string = readlineSync.question("Masukkan ID produk: ").trim();
-
-  // Kasus tepi: ID kosong
-  if (id === "") {
-    console.log("ID produk tidak boleh kosong.");
-    return;
-  }
-
-  // Cari posisi produk di array (-1 berarti tidak ditemukan)
-  const index: number = cariIndexById(id);
-
-  // Kasus tepi: ID tidak ditemukan
-  if (index === -1) {
-    console.log(`Produk dengan ID ${id} tidak ditemukan.`);
-    return;
-  }
-
-  // Ambil produk dari array; dicek undefined sebagai pengaman tipe
-  const p: Produk | undefined = daftarProduk[index];
-
-  if (p === undefined) {
-    console.log("Data produk tidak ditemukan.");
+  // Ambil produk dari input ID (kasus ID kosong / tidak ditemukan ditangani di helper)
+  const p: Produk | null = ambilProdukDariInput("Masukkan ID produk: ");
+  if (p === null) {
     return;
   }
 
@@ -335,24 +368,9 @@ function ubahProduk(): void {
     return;
   }
 
-  // Kasus tepi: ID kosong
-  const id: string = readlineSync.question("Masukkan ID produk yang ingin diubah: ").trim();
-  if (id === "") {
-    console.log("Error: ID tidak boleh kosong!");
-    return;
-  }
-
-  // Kasus tepi: ID tidak ditemukan
-  const index: number = cariIndexById(id);
-  if (index === -1) {
-    console.log(`Produk dengan ID "${id}" tidak ditemukan.`);
-    return;
-  }
-
-  // Ambil produk dari array; dicek undefined sebagai pengaman tipe
-  const produk: Produk | undefined = daftarProduk[index];
-  if (produk === undefined) {
-    console.log("Data produk tidak ditemukan.");
+  // Ambil produk dari input ID (kasus ID kosong / tidak ditemukan ditangani di helper)
+  const produk: Produk | null = ambilProdukDariInput("Masukkan ID produk yang ingin diubah: ");
+  if (produk === null) {
     return;
   }
 
@@ -372,7 +390,7 @@ function ubahProduk(): void {
   const kategoriBaru: string | null = inputOpsional(
     "Kategori (1. Makanan / 2. Minuman)",
     produk.kategori,
-    (v) => ["1", "2", "makanan", "minuman"].includes(v.toLowerCase()),
+    validasiKategori,
     "Kategori tidak valid! Ketik 1 (Makanan) atau 2 (Minuman)."
   );
 
@@ -386,7 +404,7 @@ function ubahProduk(): void {
   const stokBaru: string | null = inputOpsional(
     "Stok",
     String(produk.stok),
-    (v) => validasiAngka(v) && Number.isInteger(Number(v)),
+    validasiStok,
     "Stok harus berupa angka bulat dan tidak boleh negatif!"
   );
 
@@ -401,8 +419,7 @@ function ubahProduk(): void {
     produk.nama = namaBaru;
   }
   if (kategoriBaru !== null) {
-    produk.kategori =
-      kategoriBaru === "1" || kategoriBaru.toLowerCase() === "makanan" ? "Makanan" : "Minuman";
+    produk.kategori = normalisasiKategori(kategoriBaru);
   }
   if (hargaBaru !== null) {
     produk.harga = Number(hargaBaru);
@@ -430,26 +447,14 @@ function hapusProduk(): void {
     return;
   }
 
-  // Kasus tepi: ID kosong
-  const id: string = readlineSync.question("Masukkan ID produk yang ingin dihapus: ").trim();
-  if (id === "") {
-    console.log("Error: ID tidak boleh kosong!");
+  // Ambil produk dari input ID (kasus ID kosong / tidak ditemukan ditangani di helper)
+  const produk: Produk | null = ambilProdukDariInput("Masukkan ID produk yang ingin dihapus: ");
+  if (produk === null) {
     return;
   }
 
-  // Kasus tepi: ID tidak ditemukan
-  const index: number = cariIndexById(id);
-  if (index === -1) {
-    console.log(`Produk dengan ID "${id}" tidak ditemukan.`);
-    return;
-  }
-
-  // Ambil produk dari array; dicek undefined sebagai pengaman tipe
-  const produk: Produk | undefined = daftarProduk[index];
-  if (produk === undefined) {
-    console.log("Data produk tidak ditemukan.");
-    return;
-  }
+  // Posisi produk di array, dipakai untuk splice
+  const index: number = cariIndexById(produk.id);
 
   // Tampilkan data yang akan dihapus
   console.log("\nProduk yang akan dihapus:");

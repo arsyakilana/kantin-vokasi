@@ -1,17 +1,19 @@
+// Mengimpor pustaka readline-sync untuk membaca input dari terminal secara sinkron
 import * as readlineSync from "readline-sync";
 
 // ---------- 1. STRUKTUR DATA ----------
 
+// Bentuk data satu produk kantin
 interface Produk {
-  id: string;
-  nama: string;
-  kategori: string;
-  harga: number;
-  stok: number;
-  tersedia: boolean;
+  id: string;        // kode unik produk
+  nama: string;      // nama produk
+  kategori: string;  // Makanan atau Minuman
+  harga: number;     // harga satuan (Rp)
+  stok: number;      // jumlah stok
+  tersedia: boolean; // true jika stok > 0
 }
 
-// Data awal
+// Data awal (seed) yang disimpan di memori menggunakan array
 const daftarProduk: Produk[] = [
   { id: "P001", nama: "Nasi Goreng", kategori: "Makanan", harga: 15000, stok: 20, tersedia: true },
   { id: "P002", nama: "Mie Ayam", kategori: "Makanan", harga: 12000, stok: 15, tersedia: true },
@@ -24,6 +26,7 @@ const daftarProduk: Produk[] = [
 
 // ---------- 2. FUNGSI BANTU ----------
 
+// Menampilkan daftar pilihan menu utama ke layar (void)
 function tampilMenu(): void {
   console.log("\n==============================");
   console.log("       KANTIN-VOKASI");
@@ -51,6 +54,8 @@ function validasiPilihanMenu(input: string): boolean {
   return angka >= 1 && angka <= 7;
 }
 
+// Mencari posisi produk di array berdasarkan ID (tidak sensitif huruf besar/kecil),
+// mengembalikan -1 jika tidak ditemukan (return number)
 function cariIndexById(id: string): number {
   return daftarProduk.findIndex(
     (p) => p.id.toLowerCase() === id.toLowerCase()
@@ -70,8 +75,10 @@ function formatRupiah(angka: number): string {
 
 // Menghitung total nilai stok = jumlah (harga x stok) semua produk (return number)
 function hitungTotalNilaiStok(): number {
+  // Penampung hasil penjumlahan seluruh nilai produk
   let total: number = 0;
 
+  // Telusuri setiap produk di array
   for (const p of daftarProduk) {
     let nilaiProduk: number = p.harga; // nilai awal = harga satuan
     nilaiProduk *= p.stok;             // compound *= : harga dikali stok
@@ -87,6 +94,7 @@ function ringkasStok(): string {
   let totalHarga: number = 0;
   let totalStok: number = 0;
 
+  // Telusuri semua produk untuk menghitung jumlah habis, total harga, dan total stok
   for (const p of daftarProduk) {
     if (!p.tersedia) {
       jumlahTersedia -= 1; // compound -= : kurangi untuk setiap produk yang habis
@@ -104,7 +112,7 @@ function ringkasStok(): string {
   return `Habis: ${jumlahHabis} | Rata-rata harga: ${formatRupiah(Math.round(rataHarga))} | Stok: ${lusin} lusin + ${sisa} pcs`;
 }
 
-// Menampilkan detail satu produk (dipakai fitur Update dan Delete) (void)
+// Menampilkan detail satu produk; dipakai oleh fitur Create, Read, Update, Delete, dan Search (void)
 function tampilDetailProduk(p: Produk): void {
   console.log(`ID       : ${p.id}`);
   console.log(`Nama     : ${p.nama}`);
@@ -122,23 +130,28 @@ function inputOpsional(
   validator: (v: string) => boolean,
   pesanError: string
 ): string | null {
+  // Ulangi sampai pengguna menekan Enter atau mengisi nilai yang valid
   while (true) {
     const input: string = readlineSync
       .question(`${label} [${nilaiLama}] (Enter = lewati): `)
       .trim();
 
+    // Kolom dikosongkan: lewati
     if (input === "") {
       return null; // dilewati, nilai lama tetap dipakai
     }
+    // Nilai valid: kembalikan ke pemanggil
     if (validator(input)) {
       return input;
     }
+    // Nilai tidak valid: tampilkan pesan lalu ulangi
     console.log(`Error: ${pesanError}`);
   }
 }
 
 // ---------- 3. FITUR CREATE ----------
 
+// Menambah produk baru dengan validasi setiap input (void)
 function tambahProduk(): void {
   console.log("\n=== TAMBAH PRODUK BARU ===");
 
@@ -227,9 +240,11 @@ function tambahProduk(): void {
 
 // ---------- 4. FITUR READ ALL ----------
 
+// Menampilkan seluruh produk beserta ringkasan stok (void)
 function tampilSemuaProduk(): void {
   console.log("\n========== DAFTAR SEMUA PRODUK ==========");
 
+  // Kasus tepi: data kosong
   if (daftarProduk.length === 0) {
     console.log("Belum ada produk yang tersedia.");
     return;
@@ -239,6 +254,7 @@ function tampilSemuaProduk(): void {
   for (let i: number = 0; i < daftarProduk.length; i++) {
     const p: Produk | undefined = daftarProduk[i];
 
+    // Pengaman tipe: lewati jika elemen tidak ada
     if (p === undefined) {
       continue;
     }
@@ -249,6 +265,7 @@ function tampilSemuaProduk(): void {
     tampilDetailProduk(p);
   }
 
+  // Bagian ringkasan: jumlah produk, nilai stok, dan statistik stok
   console.log("----------------------------------------");
   console.log("              RINGKASAN");
   console.log("----------------------------------------");
@@ -264,28 +281,35 @@ function tampilSemuaProduk(): void {
 
 // ---------- 5. FITUR READ BY ID ----------
 
+// Menampilkan detail satu produk berdasarkan ID yang dimasukkan pengguna (void)
 function tampilProdukById(): void {
   console.log("\n========== CARI PRODUK BERDASARKAN ID ==========");
 
-  const id: string = readlineSync.question("Masukkan ID produk: ").trim();
-
-  if (id === "") {
-    console.log("ID produk tidak boleh kosong.");
-    return;
-  }
-
+  // Kasus tepi: data kosong
   if (daftarProduk.length === 0) {
     console.log("Belum ada data produk yang tersedia.");
     return;
   }
 
+  // Ambil ID dari pengguna dan buang spasi di awal/akhir
+  const id: string = readlineSync.question("Masukkan ID produk: ").trim();
+
+  // Kasus tepi: ID kosong
+  if (id === "") {
+    console.log("ID produk tidak boleh kosong.");
+    return;
+  }
+
+  // Cari posisi produk di array (-1 berarti tidak ditemukan)
   const index: number = cariIndexById(id);
 
+  // Kasus tepi: ID tidak ditemukan
   if (index === -1) {
     console.log(`Produk dengan ID ${id} tidak ditemukan.`);
     return;
   }
 
+  // Ambil produk dari array; dicek undefined sebagai pengaman tipe
   const p: Produk | undefined = daftarProduk[index];
 
   if (p === undefined) {
@@ -325,6 +349,7 @@ function ubahProduk(): void {
     return;
   }
 
+  // Ambil produk dari array; dicek undefined sebagai pengaman tipe
   const produk: Produk | undefined = daftarProduk[index];
   if (produk === undefined) {
     console.log("Data produk tidak ditemukan.");
@@ -419,6 +444,7 @@ function hapusProduk(): void {
     return;
   }
 
+  // Ambil produk dari array; dicek undefined sebagai pengaman tipe
   const produk: Produk | undefined = daftarProduk[index];
   if (produk === undefined) {
     console.log("Data produk tidak ditemukan.");
@@ -441,6 +467,7 @@ function hapusProduk(): void {
     }
   }
 
+  // Pengguna membatalkan: data tidak diubah
   if (konfirmasi === "n") {
     console.log("Penghapusan dibatalkan. Data tidak diubah.");
     return;
@@ -451,21 +478,26 @@ function hapusProduk(): void {
   console.log(`\nProduk "${produk.nama}" (${produk.id}) berhasil dihapus.`);
   console.log(`Sisa produk: ${daftarProduk.length}`);
 }
+
 // ---------- 8. FITUR SEARCH ----------
 
+// Mencari produk berdasarkan kata kunci (ID/nama/kategori) dengan filter tambahan (void)
 function cariProduk(): void {
   console.log("\n========== PENCARIAN PRODUK ==========");
 
+  // Kasus tepi: data kosong
   if (daftarProduk.length === 0) {
     console.log("Belum ada produk yang dapat dicari.");
     return;
   }
 
+  // Baca kata kunci, diubah ke huruf kecil agar pencarian tidak sensitif huruf besar/kecil
   const kataKunci: string = readlineSync
     .question("Masukkan kata kunci (ID/nama/kategori): ")
     .trim()
     .toLowerCase();
 
+  // Kasus tepi: kata kunci kosong
   if (kataKunci === "") {
     console.log("Kata kunci pencarian tidak boleh kosong.");
     return;
@@ -486,12 +518,15 @@ function cariProduk(): void {
     }
   }
 
+  // Saring produk: harus cocok kata kunci, lalu lolos filter pilihan pengguna
   const hasilPencarian: Produk[] = daftarProduk.filter((p) => {
+    // Cek apakah kata kunci ada di ID, nama, atau kategori
     const cocokKataKunci: boolean =
       p.id.toLowerCase().includes(kataKunci) ||
       p.nama.toLowerCase().includes(kataKunci) ||
       p.kategori.toLowerCase().includes(kataKunci);
 
+    // Tidak cocok kata kunci: langsung dibuang dari hasil
     if (!cocokKataKunci) {
       return false;
     }
@@ -516,6 +551,7 @@ function cariProduk(): void {
     return lolosFilter;
   });
 
+  // Kasus tepi: tidak ada hasil yang cocok
   if (hasilPencarian.length === 0) {
     console.log(
       `Produk dengan kata kunci "${kataKunci}" dan filter yang dipilih tidak ditemukan.`
@@ -523,6 +559,7 @@ function cariProduk(): void {
     return;
   }
 
+  // Tampilkan jumlah hasil dan detail tiap produk yang ditemukan
   console.log(`\nDitemukan ${hasilPencarian.length} produk:`);
 
   for (const p of hasilPencarian) {
@@ -536,50 +573,57 @@ function cariProduk(): void {
 
 // ---------- 9. MENU UTAMA ----------
 
+// Menjalankan menu utama secara berulang sampai pengguna memilih Keluar (void)
 function menuUtama(): void {
+  // Penanda loop: false berarti program berhenti
   let berjalan: boolean = true;
 
+  // Ulangi tampilan menu selama program masih berjalan
   while (berjalan) {
     tampilMenu();
 
+    // Baca pilihan menu dari pengguna
     const input: string = readlineSync.question("Pilih menu (1-7): ");
 
+    // Input tidak valid: tampilkan pesan lalu ulangi menu
     if (!validasiPilihanMenu(input)) {
       console.log("Pilihan menu tidak valid! Masukkan angka 1-7.");
       continue;
     }
 
+    // Jalankan fitur sesuai pilihan menu
     switch (Number(input)) {
       case 1:
-        tambahProduk();
+        tambahProduk(); // Create
         break;
 
       case 2:
-        tampilSemuaProduk();
+        tampilSemuaProduk(); // Read semua
         break;
 
       case 3:
-        tampilProdukById();
+        tampilProdukById(); // Read by ID
         break;
 
       case 4:
-        ubahProduk();
+        ubahProduk(); // Update
         break;
 
       case 5:
-        hapusProduk();
+        hapusProduk(); // Delete
         break;
 
       case 6:
-        cariProduk();
+        cariProduk(); // Search
         break;
 
       case 7:
-        berjalan = false;
+        berjalan = false; // Keluar: hentikan loop
         break;
 
       default:
         console.log("Pilihan menu tidak valid!");
+        break;
     }
   }
 
@@ -588,4 +632,5 @@ function menuUtama(): void {
 
 // ---------- 10. JALANKAN PROGRAM ----------
 
+// Titik awal program: panggil menu utama
 menuUtama();

@@ -38,14 +38,17 @@ function tampilMenu(): void {
   console.log("==============================");
 }
 
+// Mengecek pilihan menu: harus angka bulat tidak negatif dan berada di rentang 1-7 (return boolean)
 function validasiPilihanMenu(input: string): boolean {
-  if (input.trim() === "") {
+  // Tolak input yang bukan digit murni (kosong, huruf, 0x3, 1e0, 3.0, dll)
+  if (!validasiAngka(input)) {
     return false;
   }
 
   const angka: number = Number(input);
 
-  return Number.isInteger(angka) && angka >= 1 && angka <= 7;
+  // Pilihan valid hanya 1 sampai 7
+  return angka >= 1 && angka <= 7;
 }
 
 function cariIndexById(id: string): number {
@@ -117,7 +120,7 @@ function tambahProduk(): void {
   // Struktur bersarang 3 tingkat: while -> if -> if
   let id: string = "";
   while (true) {
-    id = readlineSync.question("Masukkan ID Produk (contoh: P005): ").trim().toUpperCase();
+    id = readlineSync.question("Masukkan ID Produk (contoh: P008): ").trim().toUpperCase();
     if (id === "") {
       console.log("Error: ID tidak boleh kosong!");
     } else {

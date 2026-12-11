@@ -73,10 +73,35 @@ function hitungTotalNilaiStok(): number {
   let total: number = 0;
 
   for (const p of daftarProduk) {
-    total += p.harga * p.stok;
+    let nilaiProduk: number = p.harga; // nilai awal = harga satuan
+    nilaiProduk *= p.stok;             // compound *= : harga dikali stok
+    total += nilaiProduk;              // compound += : akumulasi ke total
   }
 
   return total;
+}
+
+// Menghitung ringkasan stok: produk habis, rata-rata harga, dan stok dalam lusin (return string)
+function ringkasStok(): string {
+  let jumlahTersedia: number = daftarProduk.length; // anggap semua produk tersedia dulu
+  let totalHarga: number = 0;
+  let totalStok: number = 0;
+
+  for (const p of daftarProduk) {
+    if (!p.tersedia) {
+      jumlahTersedia -= 1; // compound -= : kurangi untuk setiap produk yang habis
+    }
+    totalHarga += p.harga;
+    totalStok += p.stok;
+  }
+
+  const jumlahHabis: number = daftarProduk.length - jumlahTersedia; // aritmatika -
+  let rataHarga: number = totalHarga;
+  rataHarga /= daftarProduk.length; // compound /= : dibagi jumlah produk
+  const lusin: number = Math.floor(totalStok / 12); // aritmatika /
+  const sisa: number = totalStok % 12; // aritmatika % (sisa bagi)
+
+  return `Habis: ${jumlahHabis} | Rata-rata harga: ${formatRupiah(Math.round(rataHarga))} | Stok: ${lusin} lusin + ${sisa} pcs`;
 }
 
 // Menampilkan detail satu produk (dipakai fitur Update dan Delete) (void)
@@ -238,6 +263,7 @@ function tampilSemuaProduk(): void {
   console.log(
     `Total Nilai Stok : ${formatRupiah(hitungTotalNilaiStok())}`
   );
+  console.log(`Ringkasan Stok   : ${ringkasStok()}`);
 
   console.log("========================================");
 }
